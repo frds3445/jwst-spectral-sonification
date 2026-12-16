@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+:root {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    color: #08142c;
+    background-color: #f6f8fa;
+    letter-spacing: -0.015em;
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+  }
+}
+
+.font-grotesque {
+  font-family: var(--font-sans);
+  letter-spacing: -0.03em;
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
