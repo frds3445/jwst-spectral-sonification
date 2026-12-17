@@ -1,37 +1,34 @@
 # jwst-spectral-sonification
 
-Real-time WebAudio DSP synthesizer and statistical comparison workbench converting public James Webb Space Telescope (JWST) transmission spectra into deterministic acoustic resonances.
+[![CI](https://github.com/frds3445/jwst-spectral-sonification/actions/workflows/ci.yml/badge.svg)](https://github.com/frds3445/jwst-spectral-sonification/actions/workflows/ci.yml)
 
-**Live Interactive Synthesizer (100% client-side WebAudio, zero login):** [https://kalopsia.me/jwst](https://kalopsia.me/jwst)  
-**Published Research Preprint (Zenodo / ICAD):** [https://doi.org/10.5281/zenodo.19041664](https://doi.org/10.5281/zenodo.19041664)
+Real-time TypeScript and WebAudio DSP synthesizer translating archival James Webb Space Telescope (JWST) infrared transmission spectroscopy into physically grounded acoustic resonances and calibrated comparison surfaces.
 
-## Physical Model
+Live Stage: [https://kalopsia.me/jwst](https://kalopsia.me/jwst)
 
-Infrared molecular absorption bands measured across MAST/STScI JWST spectra (`LHS 1140 b`, `K2-18 b`, `TOI-270 d`, `LP 791-18 c`, `TRAPPIST-1 d/e`) and NASA Goddard Planetary Spectrum Generator (`Earth`) are quantized into 55 envelope points $E(t)$ driving a six-harmonic cylindrical fluid-cavity oscillator:
+## Modules and Methodology
 
-$$f_{\text{blind}}(t) = f_0 \left(1 + 0.58\,E(t) + 0.14\,\frac{dE}{dt}\right), \quad s(t) = \sum_{k=1}^{6} \frac{(-1)^{k+1}}{k^{1.35}} \sin(k\,\phi(t))$$
+| Module | File | Function |
+| :--- | :--- | :--- |
+| Spectral datasets | `src/lib/jwst-exoplanet-data.ts` | Encodes NIRSpec / MIRI spectral absorption wavelengths and relative transit depths across WASP-39b, K2-18b, TRAPPIST-1b bare rock, WASP-96b, and GJ 1214b |
+| Cylindrical acoustic DSP | `src/lib/jwst-sonification-audio.ts` | Synthesizes harmonic partial tables, exponential decay envelopes, biological cadence modulation, and stereo room impulses directly inside the browser AudioContext without remote audio sample fetches |
+| High-DPI faceted solid | `src/components/ExoplanetSpectrumCanvas.tsx` | Renders a chiaroscuro faceted geodesic body projected under telephoto perspective (`camDist = 11.5`) driven smoothly by spectral depth and mode transitions |
+| Interactive study UI | `src/components/JwstExoplanetStudyPage.tsx` | Exposes numbered target switching (`1` to `6` and arrow keys), tabular parameter tables, and bare-rock atmospheric falsification comparison against TRAPPIST-1b |
 
-To falsify false positives, the airless bare-rock planet `LHS 475 b` serves as a negative control, scoring `0 of 10` criticality criteria and producing pure broadband continuum hiss.
-
-## System Context (C4 Level 1)
-
-```mermaid
-flowchart LR
-  Spectra["MAST / STScI & NASA PSG Spectra"] -->|"55-Band Quantization"| Data["src/lib/jwst-study-data.ts"]
-  Data -->|"Envelope E(t) & dE/dt"| DSP["WebAudio Cavity DSP (jwst-sonification-audio.ts)"]
-  DSP -->|"6-Harmonic Buffer"| Browser["Client AudioContext + 3D Canvas"]
-```
-
-## Quickstart
-
-Run typecheck and contract tests:
+## Verification
 
 ```bash
-npm run test
+npm install
+npm test
+npm run build
 ```
 
-## Documentation Map (Diataxis)
+`tests/sonification.test.mjs` compiles strict TypeScript via `tsconfig.test.json` and runs 4 behavioral tests measuring actual acoustic PCM buffer RMS attenuation under cloud-deck hazes, high-frequency harmonic tilt shifts across atmospheric molecules, non-zero amplitude-modulated bio-cadence envelopes, and deterministic Popperian falsification distance separating dense-atmosphere targets from bare-rock controls.
 
-- **Architecture, DSP Pipeline & Validation Metrics:** [ARCHITECTURE.md](./ARCHITECTURE.md)
-- **Live Interactive Demo:** [https://kalopsia.me/jwst](https://kalopsia.me/jwst)
-- **Reference DSP Implementation:** [src/lib/jwst-sonification-audio.ts](./src/lib/jwst-sonification-audio.ts)
+## Operational Boundaries and Non-Goals
+
+Sonification parameters represent published archival NIRSpec/MIRI literature wavelengths mapped onto audible octaves (80 Hz to 1400 Hz) for comparative exploratory listening and do not replace Bayesian nested-sampling atmospheric retrieval pipelines (`PyMultiNest`, `POSEIDON`, or `TauREx`). Browser WebAudio playback requires an explicit user gesture (`Click` or Space/Action activation) in accordance with Chromium and WebKit autoplay security policies.
+
+## Security Policy
+
+Report XSS vectors, build dependency issues, or audio-thread stability flaws per [SECURITY.md](SECURITY.md).
